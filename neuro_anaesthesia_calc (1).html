@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Neuro Anaesthesia Calculator — Sree Chitra</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f5f5f0;
+    --surface: #ffffff;
+    --surface2: #f0f0eb;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text2: #6b6b65;
+    --text3: #9a9a94;
+    --blue: #185FA5;
+    --blue-bg: #E6F1FB;
+    --blue-text: #0C447C;
+    --teal: #0F6E56;
+    --teal-bg: #E1F5EE;
+    --teal-text: #085041;
+    --warn: #BA7517;
+    --warn-bg: #FAEEDA;
+    --danger: #A32D2D;
+    --danger-bg: #FCEBEB;
+    --danger-text: #791F1F;
+    --success: #3B6D11;
+    --success-bg: #EAF3DE;
+    --amber-bg: #FAEEDA;
+    --amber-text: #854F0B;
+    --r-md: 8px;
+    --r-lg: 12px;
+    --r-xl: 16px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5; min-height: 100vh; }
+  .app { max-width: 480px; margin: 0 auto; padding-bottom: 5rem; }
+
+  /* Header */
+  .header { background: var(--surface); padding: 1rem 1.25rem 0.9rem; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+  .header-row { display: flex; align-items: center; gap: 10px; }
+  .header-icon { width: 34px; height: 34px; background: var(--blue-bg); border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .header-icon svg { width: 18px; height: 18px; fill: var(--blue); }
+  .header h1 { font-size: 16px; font-weight: 600; color: var(--text); }
+  .header p { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .nav-tabs { display: flex; gap: 0; margin-top: 0.9rem; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab { flex-shrink: 0; padding: 8px 14px; font-size: 13px; font-weight: 500; color: var(--text2); border-bottom: 2px solid transparent; cursor: pointer; background: none; border-top: none; border-left: none; border-right: none; transition: all 0.15s; white-space: nowrap; }
+  .nav-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+  /* Pages */
+  .page { display: none; padding: 1rem 1rem 0; }
+  .page.active { display: block; }
+
+  /* Cards */
+  .card { background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--border); padding: 1rem 1.25rem; margin-bottom: 0.75rem; }
+  .card-title { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.75rem; }
+
+  /* Form elements */
+  .field { margin-bottom: 0.65rem; }
+  .field label { display: block; font-size: 13px; color: var(--text2); margin-bottom: 4px; font-weight: 500; }
+  .field input, .field select {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--border2); border-radius: var(--r-md);
+    font-size: 14px; background: var(--surface); color: var(--text);
+    -webkit-appearance: none; appearance: none; outline: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(24,95,165,0.1); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  /* Buttons */
+  .btn-primary { width: 100%; padding: 13px; background: var(--blue); color: #fff; border: none; border-radius: var(--r-lg); font-size: 15px; font-weight: 600; cursor: pointer; margin: 0.25rem 0 0.5rem; letter-spacing: 0.01em; transition: opacity 0.15s; }
+  .btn-primary:active { opacity: 0.85; }
+  .btn-sm { padding: 6px 12px; border-radius: var(--r-md); border: 1px solid var(--border2); background: transparent; font-size: 13px; color: var(--text2); cursor: pointer; }
+  .btn-sm.active { background: var(--blue-bg); color: var(--blue-text); border-color: rgba(24,95,165,0.3); font-weight: 500; }
+
+  /* Drug rows */
+  .drug-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+  .drug-row:last-child { border-bottom: none; }
+  .drug-left { flex: 1; }
+  .drug-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .drug-sub { font-size: 12px; color: var(--text2); margin-top: 1px; line-height: 1.4; }
+  .drug-right { text-align: right; flex-shrink: 0; }
+  .drug-val { font-size: 16px; font-weight: 700; color: var(--text); }
+  .drug-unit { font-size: 11px; color: var(--text3); }
+
+  /* Badges */
+  .badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px; margin-left: 5px; vertical-align: middle; }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); }
+  .badge-ok { background: var(--success-bg); color: var(--success); }
+  .badge-info { background: var(--blue-bg); color: var(--blue-text); }
+
+  /* Section divider */
+  .sec-div { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; padding: 0.75rem 0 0.35rem; border-top: 1px solid var(--border); margin-top: 0.25rem; }
+  .sec-div:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+
+  /* Note boxes */
+  .note { border-radius: var(--r-md); padding: 10px 12px; font-size: 12px; line-height: 1.5; margin-bottom: 0.6rem; }
+  .note-warn { background: var(--warn-bg); color: var(--amber-text); }
+  .note-danger { background: var(--danger-bg); color: var(--danger-text); }
+  .note-info { background: var(--blue-bg); color: var(--blue-text); }
+  .note-success { background: var(--teal-bg); color: var(--teal-text); }
+
+  /* Airway grid */
+  .airway-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .airway-item { background: var(--surface2); border-radius: var(--r-md); padding: 10px 12px; }
+  .airway-label { font-size: 11px; color: var(--text3); margin-bottom: 2px; }
+  .airway-val { font-size: 17px; font-weight: 700; color: var(--text); }
+
+  /* Emergency rows */
+  .emg-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; background: var(--danger-bg); border-radius: var(--r-md); margin-bottom: 5px; gap: 8px; }
+  .emg-name { font-size: 13px; font-weight: 600; color: var(--danger-text); flex: 1; }
+  .emg-dose { font-size: 13px; color: var(--danger); font-weight: 500; text-align: right; flex-shrink: 0; }
+
+  /* TIVA calculator */
+  .tiva-result { background: var(--blue-bg); border-radius: var(--r-md); padding: 12px 14px; margin-top: 0.5rem; }
+  .tiva-result .label { font-size: 12px; color: var(--blue-text); margin-bottom: 2px; }
+  .tiva-result .big { font-size: 28px; font-weight: 700; color: var(--blue); }
+  .tiva-result .sub { font-size: 12px; color: var(--blue-text); margin-top: 2px; }
+
+  /* Regional blocks */
+  .block-selector { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0.75rem; }
+  .block-btn { padding: 7px 12px; border-radius: 20px; border: 1px solid var(--border2); font-size: 13px; cursor: pointer; background: transparent; color: var(--text2); transition: all 0.15s; }
+  .block-btn.active { background: var(--teal-bg); color: var(--teal-text); border-color: rgba(15,110,86,0.3); font-weight: 600; }
+
+  /* Patient summary chips */
+  .pt-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 0.75rem; }
+  .chip { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 4px 11px; font-size: 12px; color: var(--text2); }
+  .chip span { font-weight: 600; color: var(--text); }
+
+  /* Infusion rows */
+  .inf-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .inf-row:last-child { border-bottom: none; }
+  .inf-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .inf-sub { font-size: 12px; color: var(--text2); }
+  .inf-val { text-align: right; }
+  .inf-dose { font-size: 15px; font-weight: 700; color: var(--text); }
+  .inf-unit { font-size: 11px; color: var(--text3); }
+
+  /* Disclaimer */
+  .disclaimer { font-size: 11px; color: var(--text3); text-align: center; padding: 1rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-row">
+      <div class="header-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C8.13 2 5 5.13 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.87-3.13-7-7-7zm1 14h-2v-1h2v1zm0-3h-2v-1h2v1zm-1-4C10.34 9 9 7.66 9 6s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></svg>
+      </div>
+      <div>
+        <h1>Neuro Anaesthesia Calc</h1>
+        <p>Sree Chitra Tirunal — DM Neuro Anaesthesia</p>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('patient')">Patient</button>
+      <button class="nav-tab" onclick="showPage('induction')">Induction</button>
+      <button class="nav-tab" onclick="showPage('maintenance')">Maintenance</button>
+      <button class="nav-tab" onclick="showPage('tiva')">TIVA Pump</button>
+      <button class="nav-tab" onclick="showPage('airway')">Airway</button>
+      <button class="nav-tab" onclick="showPage('regional')">Regional</button>
+      <button class="nav-tab" onclick="showPage('emergency')">Emergency</button>
+    </div>
+  </div>
+
+  <!-- PAGE: Patient -->
+  <div class="page active" id="page-patient">
+    <div class="card">
+      <div class="card-title">Patient details</div>
+      <div class="field-row">
+        <div class="field"><label>Age (years)</label><input type="number" id="age" placeholder="e.g. 35" min="0" max="120" inputmode="numeric"></div>
+        <div class="field"><label>Weight (kg)</label><input type="number" id="weight" placeholder="e.g. 60" min="1" max="250" inputmode="decimal"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Height (cm)</label><input type="number" id="height" placeholder="e.g. 165" min="30" max="220" inputmode="numeric"></div>
+        <div class="field"><label>Sex</label>
+          <select id="sex"><option value="male">Male</option><option value="female">Female</option></select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>ASA status</label>
+          <select id="asa"><option value="1">ASA I</option><option value="2">ASA II</option><option value="3" selected>ASA III</option><option value="4">ASA IV</option></select>
+        </div>
+        <div class="field"><label>Case type</label>
+          <select id="ctype">
+            <option value="neuro">Neuro / craniotomy</option>
+            <option value="spine">Spine surgery</option>
+            <option value="sedation">Sedation / MAC</option>
+            <option value="regional">Regional block</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Clinical flags</div>
+      <div class="field-row">
+        <div class="field"><label>Raised ICP?</label>
+          <select id="icp"><option value="no">No</option><option value="yes">Yes</option></select>
+        </div>
+        <div class="field"><label>Difficult airway?</label>
+          <select id="daw"><option value="no">No</option><option value="yes">Yes / Suspected</option></select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Renal function</label>
+          <select id="renal"><option value="normal">Normal</option><option value="impaired">Impaired</option><option value="dialysis">Dialysis</option></select>
+        </div>
+        <div class="field"><label>Hepatic function</label>
+          <select id="hepatic"><option value="normal">Normal</option><option value="impaired">Impaired</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Known allergies</label>
+        <select id="allergy">
+          <option value="none">None known</option>
+          <option value="propofol">Propofol / soy / egg</option>
+          <option value="morphine">Morphine / opioids</option>
+          <option value="sux">Suxamethonium</option>
+          <option value="nsaid">NSAIDs</option>
+          <option value="penicillin">Penicillin / antibiotics</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="calculate()">Calculate all doses →</button>
+    <p class="disclaimer">Clinical decision support only. Always verify doses independently. Not a substitute for clinical judgment.</p>
+  </div>
+
+  <!-- PAGE: Induction -->
+  <div class="page" id="page-induction">
+    <div id="pt-chips-ind" class="pt-chips"></div>
+    <div class="card" id="induction-card"><p style="color:var(--text3);font-size:13px;">Enter patient details and calculate first.</p></div>
+  </div>
+
+  <!-- PAGE: Maintenance -->
+  <div class="page" id="page-maintenance">
+    <div id="pt-chips-maint" class="pt-chips"></div>
+    <div class="card" id="maintenance-card"><p style="color:var(--text3);font-size:13px;">Enter patient details and calculate first.</p></div>
+  </div>
+
+  <!-- PAGE: TIVA Pump Calculator -->
+  <div class="page" id="page-tiva">
+    <div class="card">
+      <div class="card-title">TIVA syringe pump rate calculator</div>
+      <div class="field-row">
+        <div class="field"><label>Drug</label>
+          <select id="tiva-drug" onchange="calcTIVA()">
+            <option value="propofol">Propofol (10 mg/mL)</option>
+            <option value="propofol5">Propofol 0.5% (5 mg/mL)</option>
+            <option value="remifentanil">Remifentanil (50 mcg/mL)</option>
+            <option value="remi25">Remifentanil (25 mcg/mL)</option>
+            <option value="dexmed4">Dexmedetomidine (4 mcg/mL)</option>
+            <option value="dexmed8">Dexmedetomidine (8 mcg/mL)</option>
+            <option value="ketamine10">Ketamine (10 mg/mL)</option>
+            <option value="morphine1">Morphine (1 mg/mL)</option>
+            <option value="fentanyl10">Fentanyl (10 mcg/mL)</option>
+            <option value="fentanyl50">Fentanyl (50 mcg/mL)</option>
+            <option value="vecuronium">Vecuronium (0.2 mg/mL)</option>
+            <option value="atracurium">Atracurium (0.5 mg/mL)</option>
+            <option value="midazolam">Midazolam (1 mg/mL)</option>
+            <option value="custom">Custom concentration</option>
+          </select>
+        </div>
+        <div class="field"><label>Patient weight (kg)</label>
+          <input type="number" id="tiva-wt" placeholder="kg" inputmode="decimal" oninput="calcTIVA()">
+        </div>
+      </div>
+      <div id="custom-conc-row" class="field" style="display:none">
+        <label>Custom concentration (mg/mL or mcg/mL)</label>
+        <input type="number" id="custom-conc" placeholder="e.g. 2.5" inputmode="decimal" oninput="calcTIVA()">
+      </div>
+      <div class="field-row">
+        <div class="field"><label id="dose-label">Dose (mg/kg/hr)</label>
+          <input type="number" id="tiva-dose" placeholder="e.g. 6" inputmode="decimal" oninput="calcTIVA()">
+        </div>
+        <div class="field"><label id="unit-label">Dose unit</label>
+          <select id="tiva-unit" onchange="calcTIVA()">
+            <option value="mg_kg_hr">mg/kg/hr</option>
+            <option value="mg_kg_min">mg/kg/min</option>
+            <option value="mcg_kg_hr">mcg/kg/hr</option>
+            <option value="mcg_kg_min">mcg/kg/min</option>
+          </select>
+        </div>
+      </div>
+      <div id="tiva-result" class="tiva-result" style="display:none">
+        <div class="label">Pump rate</div>
+        <div class="big" id="tiva-rate">—</div>
+        <div class="sub" id="tiva-details"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Quick reference — common infusion rates</div>
+      <div id="quick-ref"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: Airway -->
+  <div class="page" id="page-airway">
+    <div id="pt-chips-airway" class="pt-chips"></div>
+    <div class="card" id="airway-card"><p style="color:var(--text3);font-size:13px;">Enter patient details and calculate first.</p></div>
+  </div>
+
+  <!-- PAGE: Regional -->
+  <div class="page" id="page-regional">
+    <div class="card">
+      <div class="card-title">Select block type</div>
+      <div class="block-selector" id="block-selector">
+        <button class="block-btn active" onclick="selectBlock('scalp')" id="blk-scalp">Scalp block</button>
+        <button class="block-btn" onclick="selectBlock('brachial')" id="blk-brachial">Brachial plexus</button>
+        <button class="block-btn" onclick="selectBlock('femoral')" id="blk-femoral">Femoral / FIB</button>
+        <button class="block-btn" onclick="selectBlock('sciatic')" id="blk-sciatic">Sciatic</button>
+        <button class="block-btn" onclick="selectBlock('epidural')" id="blk-epidural">Epidural</button>
+        <button class="block-btn" onclick="selectBlock('spinal')" id="blk-spinal">Spinal</button>
+        <button class="block-btn" onclick="selectBlock('erector')" id="blk-erector">Erector spinae</button>
+        <button class="block-btn" onclick="selectBlock('tap')" id="blk-tap">TAP block</button>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Weight (kg)</label><input type="number" id="reg-wt" placeholder="kg" inputmode="decimal" oninput="calcRegional()"></div>
+        <div class="field"><label>Drug</label>
+          <select id="reg-drug" onchange="calcRegional()">
+            <option value="ropiv0.5">Ropivacaine 0.5%</option>
+            <option value="ropiv0.75">Ropivacaine 0.75%</option>
+            <option value="ropiv0.2">Ropivacaine 0.2% (epidural)</option>
+            <option value="bupiv0.5">Bupivacaine 0.5%</option>
+            <option value="bupiv0.25">Bupivacaine 0.25%</option>
+            <option value="lido1">Lignocaine 1%</option>
+            <option value="lido2">Lignocaine 2%</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Adjuvant (optional)</label>
+        <select id="reg-adj" onchange="calcRegional()">
+          <option value="none">None</option>
+          <option value="dex4">Dexmedetomidine 0.5–1 mcg/kg</option>
+          <option value="epi">Adrenaline 1:200,000 (5 mcg/mL)</option>
+          <option value="dexa">Dexamethasone 4–8 mg</option>
+          <option value="clonidine">Clonidine 1–2 mcg/kg</option>
+        </select>
+      </div>
+    </div>
+    <div class="card" id="regional-result"><p style="color:var(--text3);font-size:13px;">Select block and enter weight to calculate.</p></div>
+  </div>
+
+  <!-- PAGE: Emergency -->
+  <div class="page" id="page-emergency">
+    <div id="pt-chips-emg" class="pt-chips"></div>
+    <div class="card" id="emergency-card"><p style="color:var(--text3);font-size:13px;">Enter patient details and calculate first.</p></div>
+  </div>
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────
+let state = { calculated: false, age:0, wt:0, ht:0, sex:'male', asa:3, ctype:'neuro', icp:'no', daw:'no', renal:'normal', hepatic:'normal', allergy:'none', ibw:0, adjWt:0, bmi:0, isPaeds:false };
+let activeBlock = 'scalp';
+
+// ─── Navigation ──────────────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  event.target.classList.add('active');
+  if (page === 'tiva') { renderQuickRef(); }
+  if (page === 'regional') { calcRegional(); }
+}
+
+// ─── Helpers ─────────────────────────────────────────────
+function r(n, d=0) { return +n.toFixed(d); }
+function ibwCalc(sex, ht) {
+  let base = sex === 'male' ? 50 + 0.9*(ht-152) : 45.5 + 0.9*(ht-152);
+  return Math.max(base, 10);
+}
+function adjWtCalc(wt, ibw) { return wt > ibw*1.3 ? ibw + 0.4*(wt-ibw) : wt; }
+function drugRow(name, sub, val, unit, badge) {
+  let b = badge ? `<span class="badge badge-${badge.cls}">${badge.txt}</span>` : '';
+  return `<div class="drug-row"><div class="drug-left"><div class="drug-name">${name}${b}</div><div class="drug-sub">${sub}</div></div><div class="drug-right"><div class="drug-val">${val}</div><div class="drug-unit">${unit}</div></div></div>`;
+}
+function infRow(name, sub, val, unit) {
+  return `<div class="inf-row"><div><div class="inf-name">${name}</div><div class="inf-sub">${sub}</div></div><div class="inf-val"><div class="inf-dose">${val}</div><div class="inf-unit">${unit}</div></div></div>`;
+}
+function secDiv(t) { return `<div class="sec-div">${t}</div>`; }
+function note(cls, txt) { return `<div class="note note-${cls}">${txt}</div>`; }
+function chipsHTML(s) {
+  return `<div class="chip">IBW <span>${r(s.ibw,1)} kg</span></div>
+  <div class="chip">AdjWt <span>${r(s.adjWt,1)} kg</span></div>
+  <div class="chip">BMI <span>${r(s.bmi,1)}</span></div>
+  <div class="chip">ASA <span>${s.asa}</span></div>
+  <div class="chip">${s.isPaeds ? 'Paediatric' : 'Adult'}</div>`;
+}
+
+// ─── Main calculate ───────────────────────────────────────
+function calculate() {
+  const age = parseFloat(document.getElementById('age').value);
+  const wt = parseFloat(document.getElementById('weight').value);
+  const ht = parseFloat(document.getElementById('height').value);
+  if (!age || !wt || !ht) { alert('Please enter age, weight and height.'); return; }
+
+  const s = state;
+  s.age = age; s.wt = wt; s.ht = ht;
+  s.sex = document.getElementById('sex').value;
+  s.asa = parseInt(document.getElementById('asa').value);
+  s.ctype = document.getElementById('ctype').value;
+  s.icp = document.getElementById('icp').value;
+  s.daw = document.getElementById('daw').value;
+  s.renal = document.getElementById('renal').value;
+  s.hepatic = document.getElementById('hepatic').value;
+  s.allergy = document.getElementById('allergy').value;
+  s.ibw = ibwCalc(s.sex, s.ht);
+  s.adjWt = adjWtCalc(s.wt, s.ibw);
+  s.bmi = s.wt / ((s.ht/100)**2);
+  s.isPaeds = s.age < 18;
+  s.calculated = true;
+
+  const chips = chipsHTML(s);
+  ['ind','maint','airway','emg'].forEach(id => {
+    let el = document.getElementById('pt-chips-'+id);
+    if(el) el.innerHTML = chips;
+  });
+
+  buildInduction(s);
+  buildMaintenance(s);
+  buildAirway(s);
+  buildEmergency(s);
+
+  // Switch to induction
+  document.querySelectorAll('.nav-tab').forEach((t,i) => t.classList.toggle('active', i===1));
+  document.querySelectorAll('.page').forEach((p,i) => p.classList.toggle('active', i===1));
+}
+
+// ─── Induction ────────────────────────────────────────────
+function buildInduction(s) {
+  const { wt, adjWt, asa, allergy, icp, ctype, isPaeds, age } = s;
+  let html = '';
+
+  if (icp === 'yes') html += note('danger', '⚠ Raised ICP: Avoid ketamine. Prefer thiopentone or propofol. Aim MAP >80 mmHg to maintain CPP. Avoid hypercarbia. Consider hypertonic saline / mannitol before induction.');
+  if (s.daw === 'yes') html += note('warn', '⚠ Difficult airway anticipated: Have video laryngoscope, bougie, LMA ready. Awake FOI if indicated. Brief senior colleague.');
+  if (allergy === 'propofol') html += note('danger', '⚠ Propofol/soy/egg allergy: Use thiopentone or ketamine. Avoid propofol in all forms.');
+
+  html += secDiv('Hypnotics');
+  if (allergy !== 'propofol') {
+    let pLo = r((isPaeds ? 2.5 : asa>=3 ? 1.0 : 1.5) * adjWt);
+    let pHi = r((isPaeds ? 3.5 : asa>=3 ? 2.0 : 2.5) * adjWt);
+    html += drugRow('Propofol 1%', `${isPaeds?'2.5–3.5':asa>=3?'1–2':'1.5–2.5'} mg/kg IV — titrate slowly`, `${pLo}–${pHi}`, 'mg');
+  }
+  let tLo = r((isPaeds?4:3)*adjWt), tHi = r((isPaeds?6:5)*adjWt);
+  html += drugRow('Thiopentone', `${isPaeds?'4–6':'3–5'} mg/kg IV (preferred if raised ICP)`, `${tLo}–${tHi}`, 'mg');
+  if (icp !== 'yes') {
+    let kLo = r(1*adjWt), kHi = r(2*adjWt);
+    html += drugRow('Ketamine', '1–2 mg/kg IV (haemodynamically unstable only)', `${kLo}–${kHi}`, 'mg');
+  } else {
+    html += drugRow('Ketamine', 'Contraindicated — raises ICP', '—', '', {cls:'danger',txt:'Avoid'});
+  }
+
+  html += secDiv('Premedication & opioids');
+  let midLo = r(0.02*adjWt,2), midHi = r(0.04*adjWt,2);
+  html += drugRow('Midazolam', '0.02–0.04 mg/kg IV (anxiolysis/premedication)', `${midLo}–${midHi}`, 'mg');
+  let fLo = r(1*adjWt), fHi = r(3*adjWt);
+  html += drugRow('Fentanyl', '1–3 mcg/kg IV at induction', `${fLo}–${fHi}`, 'mcg', allergy==='morphine'?{cls:'warn',txt:'Opioid allergy'}:null);
+  let dLo = r(0.5*adjWt,1), dHi = r(1.0*adjWt,1);
+  html += drugRow('Dexmedetomidine', '0.5–1 mcg/kg IV over 10 min (adjunct, haemodynamic stability)', `${dLo}–${dHi}`, 'mcg');
+  html += drugRow('Ondansetron', '0.1 mg/kg IV (PONV prophylaxis, max 4 mg)', `${Math.min(r(0.1*adjWt,1),4)}`, 'mg');
+
+  html += secDiv('Neuromuscular blockade');
+  if (allergy !== 'sux') {
+    html += drugRow('Suxamethonium', 'RSI: 1.5 mg/kg IV (use ideal body weight)', `${r(1.5*s.ibw)}`, 'mg');
+  }
+  html += drugRow('Vecuronium', '0.08–0.1 mg/kg IV', `${r(0.08*adjWt,2)}–${r(0.1*adjWt,2)}`, 'mg');
+  html += drugRow('Rocuronium', '0.6–1.2 mg/kg IV (1.2 for RSI)', `${r(0.6*adjWt,1)}–${r(1.2*adjWt,1)}`, 'mg');
+  html += drugRow('Atracurium', '0.4–0.5 mg/kg IV (preferred: renal/hepatic impairment)', `${r(0.4*adjWt,1)}–${r(0.5*adjWt,1)}`, 'mg');
+  html += drugRow('Cisatracurium', '0.15–0.2 mg/kg IV (haemodynamically stable)', `${r(0.15*adjWt,2)}–${r(0.2*adjWt,2)}`, 'mg');
+
+  if (ctype === 'neuro' || ctype === 'spine') {
+    html += secDiv('Neuro-specific adjuncts');
+    let manLo = r(0.5*wt,1), manHi = r(1.0*wt,1);
+    html += drugRow('Mannitol 20%', '0.5–1 g/kg IV over 15–20 min (ICP reduction, osmotherapy)', `${manLo}–${manHi}`, 'g');
+    html += drugRow('Hypertonic saline 3%', '2–3 mL/kg IV over 20 min (alternative to mannitol)', `${r(2.5*wt)}`, 'mL');
+    html += drugRow('Dexamethasone', '8 mg IV (peri-tumour vasogenic oedema)', '8', 'mg');
+    html += drugRow('Levetiracetam', '20 mg/kg IV over 15 min (seizure prophylaxis)', `${r(20*wt)}`, 'mg');
+    html += drugRow('TXA (Tranexamic acid)', '10–15 mg/kg IV over 10 min (reduce blood loss)', `${r(10*adjWt)}–${r(15*adjWt)}`, 'mg');
+  }
+
+  if (isPaeds) {
+    html += secDiv('Paediatric — ketamine IM option');
+    html += drugRow('Ketamine IM (uncooperative)', '4–8 mg/kg IM for induction', `${r(4*wt)}–${r(8*wt)}`, 'mg');
+    html += drugRow('Atropine (pre-induction)', '0.02 mg/kg IV/IM (min 0.1 mg)', `${Math.max(r(0.02*wt,2),0.1)}`, 'mg');
+  }
+
+  document.getElementById('induction-card').innerHTML = html;
+}
+
+// ─── Maintenance ──────────────────────────────────────────
+function buildMaintenance(s) {
+  const { adjWt, wt, ctype, icp, renal, hepatic, isPaeds } = s;
+  let html = '';
+
+  if (ctype === 'neuro' || ctype === 'spine') {
+    html += note('info', 'TIVA preferred for neuro: Propofol + Remifentanil. Avoid N₂O (raises ICP, VAE risk). Target EtCO₂ 30–35 mmHg. Use TIVA Pump tab for exact syringe rates.');
+  }
+  if (renal !== 'normal') html += note('warn', 'Renal impairment: Prefer remifentanil (ester hydrolysis, non-renal). Avoid/reduce morphine. Use atracurium/cisatracurium for NMB. Adjust NSAID & antibiotic doses.');
+  if (hepatic !== 'normal') html += note('warn', 'Hepatic impairment: Reduced drug metabolism. Lower doses of propofol, benzodiazepines. Prefer cisatracurium. Watch coagulopathy & hypoglycaemia.');
+
+  html += secDiv('TIVA — hypnotic');
+  html += infRow('Propofol', 'TIVA maintenance: 4–12 mg/kg/hr', `${r(4*adjWt/60,1)}–${r(12*adjWt/60,1)}`, 'mg/min');
+
+  html += secDiv('Opioid infusions');
+  html += infRow('Remifentanil', '0.05–0.4 mcg/kg/min (preferred neuro TIVA)', `${r(0.05*adjWt,2)}–${r(0.4*adjWt,2)}`, 'mcg/min');
+  html += infRow('Fentanyl', '1–2 mcg/kg/hr (alternative)', `${r(adjWt,0)}–${r(2*adjWt,0)}`, 'mcg/hr');
+  if(!isPaeds) html += infRow('Morphine', '0.01–0.04 mg/kg/hr (post-op pain, avoid if raised ICP acutely)', `${r(0.01*adjWt,2)}–${r(0.04*adjWt,2)}`, 'mg/hr');
+
+  html += secDiv('Sedation / adjuncts');
+  html += infRow('Dexmedetomidine', '0.2–0.7 mcg/kg/hr (haemodynamic stability, awake craniotomy)', `${r(0.2*adjWt,1)}–${r(0.7*adjWt,1)}`, 'mcg/hr');
+  html += infRow('Ketamine (sub-anaesthetic)', '0.1–0.5 mg/kg/hr (opioid-sparing, avoid if raised ICP)', `${r(0.1*adjWt,1)}–${r(0.5*adjWt,1)}`, 'mg/hr');
+  if(ctype==='sedation') {
+    html += infRow('Propofol (sedation)', '1–4 mg/kg/hr (MAC/sedation)', `${r(adjWt/60,1)}–${r(4*adjWt/60,1)}`, 'mg/min');
+    html += infRow('Midazolam infusion', '0.02–0.1 mg/kg/hr', `${r(0.02*adjWt,2)}–${r(0.1*adjWt,2)}`, 'mg/hr');
+  }
+
+  html += secDiv('NMB maintenance');
+  html += infRow('Vecuronium', '0.8–1.2 mcg/kg/min', `${r(0.8*adjWt/1000*60,3)}–${r(1.2*adjWt/1000*60,3)}`, 'mg/min');
+  html += infRow('Atracurium', '5–10 mcg/kg/min', `${r(5*adjWt/1000*60,2)}–${r(10*adjWt/1000*60,2)}`, 'mg/min');
+  html += infRow('Cisatracurium', '1–3 mcg/kg/min', `${r(1*adjWt/1000*60,3)}–${r(3*adjWt/1000*60,3)}`, 'mg/min');
+
+  html += secDiv('Reversal');
+  let neoLo = r(0.04*adjWt,2), neoHi = r(0.07*adjWt,2);
+  let glycoLo = r(0.008*adjWt,3), glycoHi = r(0.02*adjWt,3);
+  html += drugRow('Neostigmine', '0.04–0.07 mg/kg IV (after TOF recovery)', `${neoLo}–${neoHi}`, 'mg');
+  html += drugRow('Glycopyrrolate', '0.008–0.02 mg/kg IV (with neostigmine)', `${glycoLo}–${glycoHi}`, 'mg');
+  html += drugRow('Sugammadex', '2 mg/kg (mod. block) / 16 mg/kg (profound)', `${r(2*adjWt,0)} / ${r(16*adjWt,0)}`, 'mg');
+
+  document.getElementById('maintenance-card').innerHTML = html;
+}
+
+// ─── Airway ───────────────────────────────────────────────
+function buildAirway(s) {
+  const { age, wt, ht, sex, isPaeds, daw } = s;
+  let ett, ettRange, cuffed, blade, lmaSize, ettDepth, suction;
+
+  if (isPaeds) {
+    ett = r(age/4 + 4, 1);
+    ettRange = `${r(age/4+3.5,1)}–${r(age/4+4.5,1)}`;
+    cuffed = age < 8 ? 'Uncuffed' : 'Cuffed';
+    blade = age < 1 ? 'Miller 0' : age < 3 ? 'Miller 1' : age < 8 ? 'Miller 2' : 'Mac 3';
+    lmaSize = wt < 5?'1':wt<10?'1.5':wt<20?'2':wt<30?'2.5':'3';
+    ettDepth = r(age/2 + 12);
+    suction = r(age/4 + 4 + 2) + ' Fr';
+  } else {
+    ett = sex==='female' ? 7.5 : 8.0;
+    ettRange = sex==='female' ? '7.0–7.5' : '7.5–8.5';
+    cuffed = 'Cuffed';
+    blade = 'Mac 3–4';
+    lmaSize = wt<50?'3':wt<70?'4':'5';
+    ettDepth = sex==='female' ? 21 : 23;
+    suction = '14 Fr';
+  }
+
+  // LMA cuff volume
+  const lmaCuff = {1:'4',1.5:'7',2:'10',2.5:'14',3:'20',4:'30',5:'40'};
+  const lmaCuffVol = lmaCuff[lmaSize] || '—';
+
+  let html = '';
+  if (daw === 'yes') html += note('danger', '⚠ Difficult airway: Consider awake FOI, video laryngoscopy (McGrath/C-MAC). Have plan B and C ready. Maintain spontaneous ventilation until airway secured if indicated.');
+
+  html += `<div class="airway-grid">
+    <div class="airway-item"><div class="airway-label">ETT size (ID)</div><div class="airway-val">${ettRange} mm</div></div>
+    <div class="airway-item"><div class="airway-label">ETT depth (oral)</div><div class="airway-val">${ettDepth} cm</div></div>
+    <div class="airway-item"><div class="airway-label">Cuff type</div><div class="airway-val">${cuffed}</div></div>
+    <div class="airway-item"><div class="airway-label">Laryngoscope blade</div><div class="airway-val">${blade}</div></div>
+    <div class="airway-item"><div class="airway-label">LMA size</div><div class="airway-val">${lmaSize}</div></div>
+    <div class="airway-item"><div class="airway-label">LMA cuff vol</div><div class="airway-val">${lmaCuffVol} mL</div></div>
+    <div class="airway-item"><div class="airway-label">Suction catheter</div><div class="airway-val">${suction}</div></div>
+    <div class="airway-item"><div class="airway-label">Nasal ETT (if needed)</div><div class="airway-val">${isPaeds?r(age/4+3.5,1):sex==='female'?'6.5–7.0':'7.0–7.5'} mm</div></div>
+  </div>`;
+
+  if (isPaeds) {
+    html += secDiv('Paediatric formulae');
+    html += drugRow('Uncuffed ETT', 'Age/4 + 4', r(age/4+4,1), 'mm');
+    html += drugRow('Cuffed ETT', 'Age/4 + 3.5', r(age/4+3.5,1), 'mm');
+    html += drugRow('ETT depth (oral)', 'Age/2 + 12', ettDepth, 'cm');
+    html += drugRow('ETT depth (nasal)', 'Age/2 + 15', r(age/2+15), 'cm');
+    html += drugRow('Tidal volume (6–8 mL/kg)', '6–8 mL/kg (lung protective)', `${r(6*wt)}–${r(8*wt)}`, 'mL');
+  } else {
+    html += secDiv('Ventilation targets');
+    html += drugRow('Tidal volume', '6–8 mL/kg IBW (lung protective)', `${r(6*s.ibw)}–${r(8*s.ibw)}`, 'mL');
+    html += drugRow('RR', '10–14 breaths/min (target EtCO₂ 30–35 for neuro)', '10–14', '/min');
+    html += drugRow('PEEP', '5 cmH₂O (0–5 if raised ICP)', '0–5', 'cmH₂O');
+  }
+
+  document.getElementById('airway-card').innerHTML = html;
+}
+
+// ─── Emergency ────────────────────────────────────────────
+function buildEmergency(s) {
+  const { wt, age, isPaeds, allergy } = s;
+  let atropine = r(0.02*wt, 2);
+  if(atropine < 0.1) atropine = 0.1;
+  if(atropine > 3.0) atropine = 3.0;
+
+  const items = [
+    ['Adrenaline (cardiac arrest)', `${r(0.01*wt,2)} mg IV / ETT`, '0.01 mg/kg'],
+    ['Adrenaline (anaphylaxis IM)', `${r(0.01*wt,2)} mg IM (vastus lateralis)`, '0.01 mg/kg'],
+    ['Atropine (bradycardia)', `${atropine} mg IV`, `0.02 mg/kg, min 0.1 mg`],
+    ['Amiodarone (VF / pulseless VT)', `${r(5*wt)} mg IV over 3 min`, '5 mg/kg'],
+    ['Adenosine (SVT)', `${Math.min(r(0.1*wt,1),6)} mg IV rapid bolus`, '0.1 mg/kg, max 6 mg'],
+    ['Lignocaine 1% (VT / LA toxicity)', `${r(1.5*wt)} mg IV (1.5 mg/kg)`, '1.5 mg/kg'],
+    ['Dextrose 50% (hypoglycaemia)', `${r(2*wt)} mL IV`, '2 mL/kg (1 g/kg)'],
+    ['Hydrocortisone (Addisonian/anaphylaxis)', `${isPaeds?r(4*wt):200} mg IV`, isPaeds?'4 mg/kg':'200 mg adult'],
+    ['Chlorphenamine (antihistamine)', `${isPaeds?r(0.2*wt,1):10} mg IV slow`, isPaeds?'0.2 mg/kg':'10 mg adult'],
+    ['Flumazenil (benzodiazepine reversal)', `${Math.min(r(0.01*wt,2),0.2)} mg IV, repeat q1min`, '0.01 mg/kg, max 0.2 mg/dose'],
+    ['Naloxone (opioid reversal)', `${r(0.01*wt,2)} mg IV q2-3min (titrate)`, '0.01 mg/kg'],
+    ['Neostigmine (NMB reversal)', `${r(0.05*wt,2)} mg IV`, '0.05 mg/kg'],
+    ['Sugammadex (profound NMB reversal)', `${r(16*wt)} mg IV`, '16 mg/kg'],
+    ['Intralipid 20% (LA systemic toxicity)', `${r(1.5*wt*0.2,1)} mL IV bolus, then infusion`, '1.5 mL/kg bolus'],
+    ['Succinylcholine (laryngospasm)', `${r(1.5*wt,1)} mg IV / ${r(4*wt)} mg IM`, '1.5 mg/kg IV'],
+    ['Propofol (seizure termination)', `${r(1*wt)}–${r(2*wt)} mg IV`, '1–2 mg/kg'],
+    ['Midazolam (seizure)', `${r(0.1*wt,2)} mg IV / ${r(0.5*wt,1)} mg IN/IM`, '0.1 mg/kg IV, 0.5 mg/kg IN'],
+    ['Labetalol (hypertensive crisis)', `${Math.min(r(0.25*wt,1),20)} mg IV over 2 min`, '0.25 mg/kg, max 20 mg'],
+    ['Esmolol (acute tachycardia)', `${r(0.5*wt)} mg IV over 1 min`, '0.5 mg/kg bolus'],
+    ['Vasopressin (refractory VF)', '20 units IV (adults only)', '20 units flat dose'],
+  ];
+
+  let html = `<div class="card-title" style="color:var(--danger)">Crash cart — weight-based doses</div>`;
+  items.forEach(([name, dose, formula]) => {
+    html += `<div class="emg-row"><div class="emg-name">${name}<br><span style="font-size:10px;font-weight:400;opacity:0.7">${formula}</span></div><div class="emg-dose">${dose}</div></div>`;
+  });
+  html += note('warn', 'Emergency doses calculated for '+r(wt,1)+' kg. Paediatric atropine min 0.1 mg applied. Always verify with current ACLS / PALS guidelines. This is decision support, not a prescribing tool.');
+
+  document.getElementById('emergency-card').innerHTML = html;
+}
+
+// ─── TIVA Pump Calculator ─────────────────────────────────
+const drugDefaults = {
+  propofol:    { conc: 10,  unit: 'mg_kg_hr', defDose: 6,    label: 'mg/mL' },
+  propofol5:   { conc: 5,   unit: 'mg_kg_hr', defDose: 6,    label: 'mg/mL' },
+  remifentanil:{ conc: 50,  unit: 'mcg_kg_min', defDose: 0.2, label: 'mcg/mL' },
+  remi25:      { conc: 25,  unit: 'mcg_kg_min', defDose: 0.2, label: 'mcg/mL' },
+  dexmed4:     { conc: 4,   unit: 'mcg_kg_hr', defDose: 0.5, label: 'mcg/mL' },
+  dexmed8:     { conc: 8,   unit: 'mcg_kg_hr', defDose: 0.5, label: 'mcg/mL' },
+  ketamine10:  { conc: 10,  unit: 'mg_kg_hr', defDose: 0.3,  label: 'mg/mL' },
+  morphine1:   { conc: 1,   unit: 'mg_kg_hr', defDose: 0.02, label: 'mg/mL' },
+  fentanyl10:  { conc: 10,  unit: 'mcg_kg_hr', defDose: 1,   label: 'mcg/mL' },
+  fentanyl50:  { conc: 50,  unit: 'mcg_kg_hr', defDose: 1,   label: 'mcg/mL' },
+  vecuronium:  { conc: 0.2, unit: 'mcg_kg_min', defDose: 1,  label: 'mg/mL' },
+  atracurium:  { conc: 0.5, unit: 'mcg_kg_min', defDose: 5,  label: 'mg/mL' },
+  midazolam:   { conc: 1,   unit: 'mg_kg_hr', defDose: 0.05, label: 'mg/mL' },
+  custom:      { conc: null, unit: 'mg_kg_hr', defDose: null, label: 'user-defined' }
+};
+
+document.getElementById('tiva-drug').addEventListener('change', function() {
+  const key = this.value;
+  const d = drugDefaults[key];
+  const customRow = document.getElementById('custom-conc-row');
+  customRow.style.display = key === 'custom' ? 'block' : 'none';
+  if (key !== 'custom') {
+    document.getElementById('tiva-unit').value = d.unit;
+    if (d.defDose) document.getElementById('tiva-dose').value = d.defDose;
+  }
+  calcTIVA();
+});
+
+function calcTIVA() {
+  const drug = document.getElementById('tiva-drug').value;
+  const wt = parseFloat(document.getElementById('tiva-wt').value);
+  const dose = parseFloat(document.getElementById('tiva-dose').value);
+  const unit = document.getElementById('tiva-unit').value;
+  const res = document.getElementById('tiva-result');
+
+  if (!wt || !dose) { res.style.display = 'none'; return; }
+
+  const d = drugDefaults[drug];
+  let conc;
+  if (drug === 'custom') {
+    conc = parseFloat(document.getElementById('custom-conc').value);
+    if (!conc) { res.style.display = 'none'; return; }
+  } else {
+    conc = d.conc;
+  }
+
+  // Normalise dose to mg (or mcg) per hour total
+  let dosePerHour; // in conc units (mg or mcg) per hour total
+  const isMcg = unit.startsWith('mcg');
+  if (unit === 'mg_kg_hr') dosePerHour = dose * wt;
+  else if (unit === 'mg_kg_min') dosePerHour = dose * wt * 60;
+  else if (unit === 'mcg_kg_hr') dosePerHour = dose * wt;
+  else if (unit === 'mcg_kg_min') dosePerHour = dose * wt * 60;
+
+  // Pump rate in mL/hr = total dose per hr / concentration
+  const rate = dosePerHour / conc;
+
+  res.style.display = 'block';
+  document.getElementById('tiva-rate').textContent = r(rate, 1) + ' mL/hr';
+  document.getElementById('tiva-details').textContent =
+    `${r(dosePerHour,2)} ${isMcg?'mcg':'mg'}/hr total · Conc: ${conc} ${isMcg?'mcg':'mg'}/mL · Patient: ${wt} kg`;
+}
+
+function renderQuickRef() {
+  const wt = parseFloat(document.getElementById('tiva-wt').value) || (state.adjWt || 60);
+  const rows = [
+    ['Propofol TIVA (6 mg/kg/hr)', r(6*wt/60,1), 'mL/hr (10 mg/mL)'],
+    ['Propofol TIVA (10 mg/kg/hr)', r(10*wt/60,1), 'mL/hr (10 mg/mL)'],
+    ['Remifentanil (0.1 mcg/kg/min)', r(0.1*wt*60/50,1), 'mL/hr (50 mcg/mL)'],
+    ['Remifentanil (0.25 mcg/kg/min)', r(0.25*wt*60/50,1), 'mL/hr (50 mcg/mL)'],
+    ['Dexmedetomidine (0.5 mcg/kg/hr)', r(0.5*wt/4,1), 'mL/hr (4 mcg/mL)'],
+    ['Fentanyl (1 mcg/kg/hr)', r(1*wt/10,1), 'mL/hr (10 mcg/mL)'],
+    ['Ketamine (0.3 mg/kg/hr)', r(0.3*wt/10,1), 'mL/hr (10 mg/mL)'],
+  ];
+  let html = '';
+  rows.forEach(([name, val, unit]) => {
+    html += infRow(name, `for ${r(wt)} kg`, val, unit);
+  });
+  document.getElementById('quick-ref').innerHTML = html;
+}
+
+// ─── Regional Blocks ──────────────────────────────────────
+function selectBlock(name) {
+  activeBlock = name;
+  document.querySelectorAll('.block-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('blk-'+name).classList.add('active');
+  calcRegional();
+}
+
+const blockData = {
+  scalp:    { name: 'Scalp block (neuroanesthesia)', needles: '23G 25mm', approach: 'Supraorbital, supratrochlear, zygomaticotemporal, auriculotemporal, greater occipital, lesser occipital (6 nerves bilaterally)', vol: [1.5, 2], maxML: 40, notes: 'Use 1.5–2 mL per nerve per side. Total ~18–24 mL bilateral. Excellent for awake craniotomy — reduces opioid & GA requirement.' },
+  brachial: { name: 'Brachial plexus (ISB / Ax)', needles: '22G 50mm', approach: 'Interscalene / Axillary / Supraclavicular (USG-guided)', vol: [20, 30], maxML: 40, notes: 'ISB: 15–20 mL (shoulder). Supraclavicular: 25–35 mL (entire arm). Axillary: 30–40 mL (elbow/forearm). Ipsilateral phrenic nerve palsy with ISB — avoid bilateral.' },
+  femoral:  { name: 'Femoral nerve / FIB block', needles: '22G 80mm', approach: 'Ultrasound-guided femoral nerve or fascia iliaca compartment', vol: [20, 30], maxML: 40, notes: 'FIB: 30–40 mL volume needed for spread. Add sciatic block for complete lower limb. LA toxicity risk — calculate cumulative dose.' },
+  sciatic:  { name: 'Sciatic nerve block', needles: '22G 100mm', approach: 'Subgluteal / popliteal (USG-guided)', vol: [15, 20], maxML: 40, notes: 'Combine with femoral for TKR/tibial surgery. Popliteal approach: 20–30 mL. Onset 20–30 min.' },
+  epidural: { name: 'Epidural block', needles: '16–18G Tuohy', approach: 'Loss of resistance technique / USG-guided', vol: [10, 15], maxML: 25, notes: 'Test dose: 3 mL with 1:200,000 adrenaline. Top up: 5–10 mL q2h. Infusion ropivacaine 0.2%: 6–12 mL/hr. Lumbar: L2–L3 / L3–L4.' },
+  spinal:   { name: 'Spinal anaesthesia', needles: '25–27G Quincke/Whitacre', approach: 'L3–L4 or L4–L5 interspace (midline or paramedian)', vol: [2, 3.5], maxML: 5, notes: 'Hyperbaric bupivacaine 0.5%: 2–3.5 mL (level T10). Fentanyl 25 mcg or morphine 100–200 mcg intrathecal adjuvant. Isobaric for seated/lateral surgery.' },
+  erector:  { name: 'Erector spinae plane (ESP)', needles: '22G 80–100mm', approach: 'USG-guided, tip at transverse process, erector spinae plane', vol: [20, 30], maxML: 40, notes: 'Bilateral ESP: 20 mL each side. T5 for thoracic analgesia. L2–L3 for lumbar. Good opioid-sparing for spine/thoracic surgery.' },
+  tap:      { name: 'TAP block (transversus abdominis plane)', needles: '22G 80mm', approach: 'Subcostal / lateral / posterior (USG-guided)', vol: [20, 25], maxML: 40, notes: 'Lateral TAP: bilateral 20 mL each (umbilical/infra-umbilical). Subcostal TAP: supra-umbilical. Posterior TAP: better spread. Does NOT cover visceral pain.' },
+};
+
+const drugConcs = {
+  'ropiv0.5':  { name: 'Ropivacaine 0.5%', mgPerML: 5, maxMgKg: 3.0 },
+  'ropiv0.75': { name: 'Ropivacaine 0.75%', mgPerML: 7.5, maxMgKg: 3.0 },
+  'ropiv0.2':  { name: 'Ropivacaine 0.2%', mgPerML: 2, maxMgKg: 3.0 },
+  'bupiv0.5':  { name: 'Bupivacaine 0.5%', mgPerML: 5, maxMgKg: 2.0 },
+  'bupiv0.25': { name: 'Bupivacaine 0.25%', mgPerML: 2.5, maxMgKg: 2.0 },
+  'lido1':     { name: 'Lignocaine 1%', mgPerML: 10, maxMgKg: 7.0 },
+  'lido2':     { name: 'Lignocaine 2%', mgPerML: 20, maxMgKg: 7.0 },
+};
+
+function calcRegional() {
+  const wt = parseFloat(document.getElementById('reg-wt').value);
+  const drugKey = document.getElementById('reg-drug').value;
+  const adj = document.getElementById('reg-adj').value;
+  const block = blockData[activeBlock];
+  const drug = drugConcs[drugKey];
+  const res = document.getElementById('regional-result');
+
+  if (!wt) { res.innerHTML = `<p style="color:var(--text3);font-size:13px;">Enter patient weight to calculate doses.</p>`; return; }
+
+  const maxMg = r(drug.maxMgKg * wt, 0);
+  const maxML = r(maxMg / drug.mgPerML, 1);
+  const recLo = block.vol[0], recHi = Math.min(block.vol[1], maxML, block.maxML);
+  const doseLo = r(recLo * drug.mgPerML, 1);
+  const doseHi = r(recHi * drug.mgPerML, 1);
+
+  let html = `
+    <div class="card-title">${block.name}</div>
+    <div class="airway-grid" style="margin-bottom:0.75rem">
+      <div class="airway-item"><div class="airway-label">Recommended volume</div><div class="airway-val">${recLo}–${recHi} mL</div></div>
+      <div class="airway-item"><div class="airway-label">Total drug dose</div><div class="airway-val">${doseLo}–${doseHi} mg</div></div>
+      <div class="airway-item"><div class="airway-label">Max safe dose</div><div class="airway-val">${maxML} mL</div></div>
+      <div class="airway-item"><div class="airway-label">Max safe mg</div><div class="airway-val">${maxMg} mg</div></div>
+    </div>
+  `;
+
+  if (doseHi > maxMg * 0.85) {
+    html += note('danger', `⚠ Dose is near/above maximum for ${drug.name} (${drug.maxMgKg} mg/kg). Reduce volume or dilute concentration. Consider splitting bilateral blocks.`);
+  }
+
+  html += note('info', `<strong>Approach:</strong> ${block.approach}<br><strong>Needle:</strong> ${block.needles}`);
+
+  if (adj !== 'none') {
+    html += secDiv('Adjuvant');
+    if (adj === 'dex4') {
+      html += drugRow('Dexmedetomidine', '0.5–1 mcg/kg added to LA (prolongs block 4–6 h)', `${r(0.5*wt,1)}–${r(1*wt,1)}`, 'mcg');
+    } else if (adj === 'epi') {
+      html += drugRow('Adrenaline 1:200,000', `Add ${r(recHi*0.005*1000/5,0)} mcg to solution (5 mcg/mL final)`, `${r(recHi/5,1)}`, 'mL of 1:10,000 added');
+    } else if (adj === 'dexa') {
+      html += drugRow('Dexamethasone', '4–8 mg IV systemic (prolongs block, reduces PONV)', '4–8', 'mg IV');
+    } else if (adj === 'clonidine') {
+      html += drugRow('Clonidine', '1–2 mcg/kg added (prolongs block, sedation side effect)', `${r(1*wt,0)}–${r(2*wt,0)}`, 'mcg');
+    }
+  }
+
+  html += secDiv('Block-specific notes');
+  html += note('success', block.notes);
+  html += note('warn', `<strong>LA toxicity watch:</strong> IVRA bag, intralipid 20% available? Intralipid ${r(1.5*wt*0.2,1)} mL IV bolus if LAST suspected. Call for help. 100% O₂, airway first.`);
+
+  res.innerHTML = html;
+}
+
+// ─── Init ─────────────────────────────────────────────────
+document.getElementById('tiva-drug').dispatchEvent(new Event('change'));
+renderQuickRef();
+</script>
+</body>
+</html>
